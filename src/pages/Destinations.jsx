@@ -1,0 +1,185 @@
+
+import { useMemo, useState } from "react";
+import { Search, MapPin, Users, Compass } from "lucide-react";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import useDestinations from "../hooks/useDestinations";
+
+export default function Destinations() {
+  const [search, setSearch] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState("All");
+
+  const { data: destinations = [], isLoading, isError, error } =
+    useDestinations();
+
+  const regions = ["All", "Africa", "Americas", "Asia", "Europe", "Oceania"];
+
+  const filteredDestinations = useMemo(() => {
+    return destinations.filter((destination) => {
+      const matchesSearch =
+        destination.name.toLowerCase().includes(search.toLowerCase()) ||
+        destination.capital.toLowerCase().includes(search.toLowerCase());
+
+      const matchesRegion =
+        selectedRegion === "All" || destination.region === selectedRegion;
+
+      return matchesSearch && matchesRegion;
+    });
+  }, [destinations, search, selectedRegion]);
+
+  return (
+    <div className="min-h-screen bg-[#F7F6F2]">
+      <Navbar />
+
+      <main>
+        <section className="bg-[#123B35] px-6 py-16 text-center text-white md:py-24">
+          <span className="text-sm font-semibold uppercase tracking-[0.2em] text-[#C58B45]">
+            Discover the world
+          </span>
+
+          <h1 className="mt-4 text-4xl font-bold md:text-5xl">
+            Find your next destination
+          </h1>
+
+          <p className="mx-auto mt-5 max-w-2xl leading-7 text-white/70">
+            Explore countries, discover new cultures, and find inspiration
+            for your next unforgettable adventure.
+          </p>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-6 py-14">
+          <div className="mb-9 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-[#123B35]">
+                Explore destinations
+              </h2>
+              <p className="mt-2 text-sm text-[#75817B]">
+                Discover places from around the globe.
+              </p>
+            </div>
+
+            <div className="relative w-full md:max-w-sm">
+              <Search
+                size={19}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#75817B]"
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search country or capital..."
+                aria-label="Search destinations"
+                className="w-full rounded-xl border border-[#E5E7E2] bg-white py-3 pl-11 pr-4 outline-none transition focus:border-[#C58B45]"
+              />
+            </div>
+          </div>
+
+          <div className="mb-9 flex flex-wrap gap-2">
+            {regions.map((region) => (
+              <button
+                key={region}
+                type="button"
+                onClick={() => setSelectedRegion(region)}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                  selectedRegion === region
+                    ? "bg-[#123B35] text-white"
+                    : "border border-[#E5E7E2] bg-white text-[#75817B] hover:border-[#123B35] hover:text-[#123B35]"
+                }`}
+              >
+                {region}
+              </button>
+            ))}
+          </div>
+
+          {isLoading && (
+            <div className="py-20 text-center">
+              <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#E5E7E2] border-t-[#123B35]" />
+              <p className="mt-4 text-[#75817B]">
+                Discovering destinations...
+              </p>
+            </div>
+          )}
+
+          {isError && (
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+              <p className="font-semibold text-red-700">
+                Unable to load destinations.
+              </p>
+              <p className="mt-2 text-sm text-red-600">
+                {error.message}
+              </p>
+            </div>
+          )}
+
+          {!isLoading && !isError && (
+            <>
+              <p className="mb-6 text-sm text-[#75817B]">
+                Showing {filteredDestinations.length} destinations
+              </p>
+
+              {filteredDestinations.length === 0 ? (
+                <div className="rounded-2xl border border-[#E5E7E2] bg-white p-12 text-center">
+                  <Compass
+                    size={35}
+                    className="mx-auto text-[#C58B45]"
+                  />
+                  <h3 className="mt-4 text-lg font-bold text-[#123B35]">
+                    No destinations found
+                  </h3>
+                  <p className="mt-2 text-sm text-[#75817B]">
+                    Try another search or select a different region.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {filteredDestinations.map((destination) => (
+                    <article
+                      key={destination.id}
+                      className="group overflow-hidden rounded-2xl border border-[#E5E7E2] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                    >
+                      <div className="relative h-48 overflow-hidden bg-[#E5E7E2]">
+                        <img
+                          src={destination.image}
+                          alt={`Flag of ${destination.name}`}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                        <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#123B35]">
+                          {destination.continent}
+                        </span>
+                      </div>
+
+                      <div className="p-6">
+                        <h3 className="text-xl font-bold text-[#123B35]">
+                          {destination.name}
+                        </h3>
+
+                        <p className="mt-2 flex items-center gap-2 text-sm text-[#75817B]">
+                          <MapPin size={16} className="text-[#C58B45]" />
+                          {destination.capital}
+                        </p>
+
+                        <div className="mt-5 flex items-center justify-between border-t border-[#E5E7E2] pt-4">
+                          <span className="text-sm text-[#75817B]">
+                            {destination.region}
+                          </span>
+
+                          <span className="flex items-center gap-1 text-xs text-[#75817B]">
+                            <Users size={14} />
+                            {destination.population.toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
