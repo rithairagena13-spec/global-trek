@@ -1,8 +1,24 @@
 
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+
+  return {
+    plugins: [react(), tailwindcss()],
+    server: {
+      proxy: {
+        "/api/countries": {
+          target: "https://api.restcountries.com",
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/api\/countries/, "/countries/v5"),
+          headers: {
+            Authorization: `Bearer ${env.REST_COUNTRIES_API_KEY}`,
+          },
+        },
+      },
+    },
+  };
 });
