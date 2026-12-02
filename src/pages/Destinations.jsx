@@ -1,6 +1,7 @@
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import {
   Search,
   MapPin,
@@ -14,19 +15,38 @@ import Footer from "../components/Footer";
 import useDestinations from "../hooks/useDestinations";
 import { destinationAdded } from "../features/itinerary/itinerarySlice";
 
+const regions = ["All", "Africa", "Americas", "Asia", "Europe", "Oceania"];
+
 export default function Destinations() {
-  const [search, setSearch] = useState("");
-  const [selectedRegion, setSelectedRegion] = useState("All");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const search = searchParams.get("search") || "";
+  const selectedRegion = searchParams.get("region") || "All";
 
   const dispatch = useDispatch();
+
   const itineraryItems = useSelector(
     (state) => state.itinerary.items,
   );
 
-  const { data: destinations = [], isLoading, isError, error } =
-    useDestinations();
+  const {
+    data: destinations = [],
+    isLoading,
+    isError,
+    error,
+  } = useDestinations();
 
-  const regions = ["All", "Africa", "Americas", "Asia", "Europe", "Oceania"];
+  const updateFilters = (key, value) => {
+    const nextParams = new URLSearchParams(searchParams);
+
+    if (!value || value === "All") {
+      nextParams.delete(key);
+    } else {
+      nextParams.set(key, value);
+    }
+
+    setSearchParams(nextParams);
+  };
 
   const filteredDestinations = useMemo(() => {
     return destinations.filter((destination) => {
@@ -35,15 +55,12 @@ export default function Destinations() {
         destination.capital.toLowerCase().includes(search.toLowerCase());
 
       const matchesRegion =
-        selectedRegion === "All" || destination.region === selectedRegion;
+        selectedRegion === "All" ||
+        destination.region === selectedRegion;
 
       return matchesSearch && matchesRegion;
     });
   }, [destinations, search, selectedRegion]);
-
-  const handleAddToItinerary = (destination) => {
-    dispatch(destinationAdded(destination));
-  };
 
   return (
     <div className="min-h-screen bg-[#F7F6F2]">
@@ -54,11 +71,9 @@ export default function Destinations() {
           <span className="text-sm font-semibold uppercase tracking-[0.2em] text-[#C58B45]">
             Discover the world
           </span>
-
           <h1 className="mt-4 text-4xl font-bold md:text-5xl">
             Find your next destination
           </h1>
-
           <p className="mx-auto mt-5 max-w-2xl leading-7 text-white/70">
             Explore countries, discover new cultures, and find inspiration
             for your next unforgettable adventure.
@@ -87,7 +102,9 @@ export default function Destinations() {
               <input
                 type="search"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) =>
+                  updateFilters("search", event.target.value)
+                }
                 placeholder="Search country or capital..."
                 aria-label="Search destinations"
                 className="w-full rounded-xl border border-[#E5E7E2] bg-white py-3 pl-11 pr-4 outline-none transition focus:border-[#C58B45]"
@@ -100,7 +117,8 @@ export default function Destinations() {
               <button
                 key={region}
                 type="button"
-                onClick={() => setSelectedRegion(region)}
+                aria-pressed={selectedRegion === region}
+                onClick={() => updateFilters("region", region)}
                 className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
                   selectedRegion === region
                     ? "bg-[#123B35] text-white"
@@ -169,7 +187,6 @@ export default function Destinations() {
                               className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                             />
                           )}
-
                           <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#123B35]">
                             {destination.continent}
                           </span>
@@ -189,7 +206,6 @@ export default function Destinations() {
                             <span className="text-sm text-[#75817B]">
                               {destination.region}
                             </span>
-
                             <span className="flex items-center gap-1 text-xs text-[#75817B]">
                               <Users size={14} />
                               {destination.population.toLocaleString()}
@@ -199,7 +215,7 @@ export default function Destinations() {
                           <button
                             type="button"
                             disabled={isAdded}
-                            onClick={() => handleAddToItinerary(destination)}
+                            onClick={() => dispatch(destinationAdded(destination))}
                             className={`mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
                               isAdded
                                 ? "cursor-not-allowed bg-[#E8EEE9] text-[#123B35]"
