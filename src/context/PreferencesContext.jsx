@@ -1,10 +1,23 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PreferencesContext } from "./PreferencesContextValue";
 
+const loadPreference = (key, fallback) => {
+  try {
+    return localStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export function PreferencesProvider({ children }) {
-  const [theme, setTheme] = useState("light");
-  const [currency, setCurrency] = useState("RWF");
+  const [theme, setTheme] = useState(() =>
+    loadPreference("globalTrekTheme", "light"),
+  );
+
+  const [currency, setCurrency] = useState(() =>
+    loadPreference("globalTrekCurrency", "RWF"),
+  );
 
   const toggleTheme = () => {
     setTheme((current) => current === "light" ? "dark" : "light");
@@ -13,6 +26,17 @@ export function PreferencesProvider({ children }) {
   const changeCurrency = (newCurrency) => {
     setCurrency(newCurrency);
   };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("globalTrekTheme", theme);
+      localStorage.setItem("globalTrekCurrency", currency);
+    } catch {
+      // Storage may be unavailable.
+    }
+
+    document.documentElement.dataset.theme = theme;
+  }, [theme, currency]);
 
   const value = useMemo(
     () => ({
