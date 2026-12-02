@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSelector, createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
   items: [],
@@ -18,6 +18,7 @@ const itinerarySlice = createSlice({
           state.items.push(action.payload);
         }
       },
+
       prepare(destination) {
         return {
           payload: {
@@ -49,5 +50,11 @@ export const {
   itineraryCleared,
 } = itinerarySlice.actions;
 
-export default itinerarySlice.reducer;
 export const selectItineraryItems = (state) => state.itinerary.items;
+
+export const selectItineraryCount = createSelector(
+  [selectItineraryItems],
+  (items) => items.length,
+);
+
+export default itinerarySlice.reducer;
