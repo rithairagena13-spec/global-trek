@@ -1,6 +1,6 @@
 
 import { useMemo, useState } from "react";
-import { AuthContext } from "./authContextValue";
+import { AuthContext } from "./AuthContextValue";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);

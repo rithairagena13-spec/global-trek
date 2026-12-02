@@ -1,3 +1,25 @@
+function getText(value, fallback = "Not available") {
+  if (typeof value === "string" || typeof value === "number") {
+    return String(value);
+  }
+
+  if (Array.isArray(value)) {
+    return getText(value[0], fallback);
+  }
+
+  if (value && typeof value === "object") {
+    return (
+      getText(value.name, "") ||
+      getText(value.common, "") ||
+      getText(value.official, "") ||
+      getText(value.attributes?.name, "") ||
+      fallback
+    );
+  }
+
+  return fallback;
+}
+
 async function fetchCountryPage(offset = 0) {
   const response = await fetch(
     `/api/countries?limit=100&offset=${offset}`,
@@ -17,8 +39,8 @@ async function fetchCountryPage(offset = 0) {
 export async function fetchDestinations() {
   const firstPage = await fetchCountryPage();
   const countries = firstPage.objects || [];
-
   const total = firstPage.meta?.total || countries.length;
+
   const offsets = [];
 
   for (let offset = 100; offset < total; offset += 100) {
@@ -34,17 +56,28 @@ export async function fetchDestinations() {
     ...remainingPages.flatMap((page) => page.objects || []),
   ];
 
-  return allCountries
+  const destinations = allCountries
     .filter((country) => country.names?.common)
-    .map((country) => ({
-      id: country.codes?.alpha_3 || country.names.common,
-      name: country.names.common,
-      capital: country.capitals?.[0] || "Not available",
-      region: country.region || "Unknown",
-      continent: country.continents?.[0] || "Unknown",
-      population: country.population || 0,
-      image: country.flag?.url_png || country.flag?.url_svg || "",
-      flag: country.flag?.emoji || "",
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .map((country) => {
+      const name = getText(country.names.common);
+
+      return {
+        id: getText(country.codes?.alpha_3, name),
+        name,
+        capital: getText(country.capitals),
+        region: getText(country.region, "Unknown"),
+        continent: getText(country.continents, "Unknown"),
+        population: Number(country.population) || 0,
+        image: country.flag?.url_png || country.flag?.url_svg || null,
+        flag: getText(country.flag?.emoji, ""),
+      };
+    });
+
+  return destinations
+    .filter((destination) => destination.name)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((destination, index) => ({
+      ...destination,
+      id: `${destination.id}-${index}`,
+    }));
 }

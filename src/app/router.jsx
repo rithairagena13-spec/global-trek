@@ -5,12 +5,16 @@ import Itinerary from "../pages/Itinerary";
 import Budget from "../pages/Budget";
 import Checkout from "../pages/Checkout";
 import Preferences from "../pages/Preferences";
+import { RouteError, NotFound } from "../pages/RouteError";
+
+const errorElement = <RouteError />;
 
 export const router = createBrowserRouter([
-  { path: "/", element: <Home /> },
-  { path: "/preferences", element: <Preferences /> },
-  { path: "/destinations", element: <Destinations /> },
-  { path: "/itinerary", element: <Itinerary /> },
-  { path: "/budget", element: <Budget /> },
-  { path: "/checkout", element: <Checkout /> },
+  { path: "/", element: <Home />, errorElement },
+  { path: "/preferences", element: <Preferences />, errorElement },
+  { path: "/destinations", element: <Destinations />, errorElement },
+  { path: "/itinerary", element: <Itinerary />, errorElement },
+  { path: "/budget", element: <Budget />, errorElement },
+  { path: "/checkout", element: <Checkout />, errorElement },
+  { path: "*", element: <NotFound /> },
 ]);

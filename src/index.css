@@ -11,13 +11,35 @@
   --color-primary: #123B35;
   --color-accent: #C58B45;
   --color-background: #F7F6F2;
+  --color-surface: #FFFFFF;
   --color-text: #26332F;
   --color-muted: #75817B;
   --color-border: #E5E7E2;
 }
 
+:root[data-theme="dark"] {
+  --color-primary: #A5C8B8;
+  --color-accent: #E0AC69;
+  --color-background: #111C19;
+  --color-surface: #1C2B26;
+  --color-text: #F0F4F1;
+  --color-muted: #AAB8B0;
+  --color-border: #35463F;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 * {
   box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
 }
 
 body {
@@ -26,4 +48,79 @@ body {
   min-height: 100vh;
   background: var(--color-background);
   color: var(--color-text);
+  transition: background-color 250ms ease, color 250ms ease;
+}
+
+@keyframes landingReveal {
+  from {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landingImageReveal {
+  from {
+    opacity: 0;
+    transform: translateX(45px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes landingFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.landing-reveal {
+  animation: landingReveal 900ms ease-out both;
+}
+
+.landing-image-reveal {
+  animation: landingImageReveal 1100ms ease-out both;
+}
+
+.landing-float {
+  animation: landingFloat 4s ease-in-out infinite;
+}
+
+.landing-float-delayed {
+  animation: landingFloat 5s ease-in-out 0.7s infinite;
+}
+
+.landing-card {
+  animation: landingReveal 800ms ease-out both;
+}
+
+.landing-delay-1 {
+  animation-delay: 150ms;
+}
+
+.landing-delay-2 {
+  animation-delay: 300ms;
+}
+
+.landing-delay-3 {
+  animation-delay: 450ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-reveal,
+  .landing-image-reveal,
+  .landing-float,
+  .landing-float-delayed,
+  .landing-card {
+    animation: none !important;
+    transition: none !important;
+  }
 }

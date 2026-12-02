@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { usePreferences } from "../context/usePreferences";
 import {
   destinationRemoved,
   itineraryCleared,
@@ -23,6 +24,20 @@ export default function Itinerary() {
     (state) => state.itinerary.items,
   );
 
+  const { theme } = usePreferences();
+  const isDark = theme === "dark";
+
+  const page = isDark
+    ? "bg-[#111C19] text-[#F0F4F1]"
+    : "bg-[#F7F6F2] text-[#26332F]";
+
+  const surface = isDark
+    ? "border-[#35463F] bg-[#1C2B26]"
+    : "border-[#E5E7E2] bg-white";
+
+  const heading = isDark ? "text-[#F0F4F1]" : "text-[#123B35]";
+  const muted = isDark ? "text-[#AAB8B0]" : "text-[#75817B]";
+
   const handleRemove = (id) => {
     dispatch(destinationRemoved(id));
   };
@@ -32,7 +47,7 @@ export default function Itinerary() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2]">
+    <div className={`min-h-screen transition-colors duration-300 ${page}`}>
       <Navbar />
 
       <main>
@@ -73,10 +88,11 @@ export default function Itinerary() {
         <section className="mx-auto max-w-7xl px-6 py-14">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-2xl font-bold text-[#123B35]">
+              <h2 className={`text-2xl font-bold ${heading}`}>
                 Your selected destinations
               </h2>
-              <p className="mt-2 text-sm text-[#75817B]">
+
+              <p className={`mt-2 text-sm ${muted}`}>
                 All the places you've added to your travel plans.
               </p>
             </div>
@@ -85,7 +101,11 @@ export default function Itinerary() {
               <button
                 type="button"
                 onClick={handleClear}
-                className="flex items-center justify-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold text-red-500 transition ${
+                  isDark
+                    ? "border-red-900 hover:bg-red-950/40"
+                    : "border-red-200 hover:bg-red-50"
+                }`}
               >
                 <Trash2 size={17} />
                 Clear itinerary
@@ -94,16 +114,18 @@ export default function Itinerary() {
           </div>
 
           {destinations.length === 0 ? (
-            <div className="rounded-2xl border border-[#E5E7E2] bg-white px-6 py-16 text-center shadow-sm">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F7F6F2]">
+            <div className={`rounded-2xl border px-6 py-16 text-center shadow-sm ${surface}`}>
+              <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${
+                isDark ? "bg-[#263B33]" : "bg-[#F7F6F2]"
+              }`}>
                 <Compass size={32} className="text-[#C58B45]" />
               </div>
 
-              <h3 className="mt-6 text-xl font-bold text-[#123B35]">
+              <h3 className={`mt-6 text-xl font-bold ${heading}`}>
                 Your itinerary is waiting!
               </h3>
 
-              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#75817B]">
+              <p className={`mx-auto mt-3 max-w-md text-sm leading-6 ${muted}`}>
                 You haven't added any destinations yet. Explore the world
                 and save the places you'd love to visit.
               </p>
@@ -121,9 +143,11 @@ export default function Itinerary() {
               {destinations.map((destination) => (
                 <article
                   key={destination.id}
-                  className="overflow-hidden rounded-2xl border border-[#E5E7E2] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                  className={`overflow-hidden rounded-2xl border shadow-sm transition hover:-translate-y-1 hover:shadow-lg ${surface}`}
                 >
-                  <div className="relative h-48 bg-[#E5E7E2]">
+                  <div className={`relative h-48 ${
+                    isDark ? "bg-[#263B33]" : "bg-[#E5E7E2]"
+                  }`}>
                     {destination.image && (
                       <img
                         src={destination.image}
@@ -139,17 +163,19 @@ export default function Itinerary() {
                   </div>
 
                   <div className="p-6">
-                    <h3 className="text-xl font-bold text-[#123B35]">
+                    <h3 className={`text-xl font-bold ${heading}`}>
                       {destination.name}
                     </h3>
 
-                    <p className="mt-3 flex items-center gap-2 text-sm text-[#75817B]">
+                    <p className={`mt-3 flex items-center gap-2 text-sm ${muted}`}>
                       <MapPin size={17} className="text-[#C58B45]" />
                       {destination.capital}
                     </p>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-[#E5E7E2] pt-4">
-                      <span className="flex items-center gap-2 text-sm text-[#75817B]">
+                    <div className={`mt-5 flex items-center justify-between border-t pt-4 ${
+                      isDark ? "border-[#35463F]" : "border-[#E5E7E2]"
+                    }`}>
+                      <span className={`flex items-center gap-2 text-sm ${muted}`}>
                         <CalendarDays size={16} />
                         Saved destination
                       </span>
@@ -158,7 +184,9 @@ export default function Itinerary() {
                         type="button"
                         onClick={() => handleRemove(destination.id)}
                         aria-label={`Remove ${destination.name} from itinerary`}
-                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                        className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-red-500 transition ${
+                          isDark ? "hover:bg-red-950/40" : "hover:bg-red-50"
+                        }`}
                       >
                         <X size={16} />
                         Remove
@@ -171,19 +199,22 @@ export default function Itinerary() {
           )}
 
           {destinations.length > 0 && (
-            <div className="mt-10 rounded-2xl bg-[#EAEFEA] p-6 md:flex md:items-center md:justify-between">
+            <div className={`mt-10 rounded-2xl border p-6 md:flex md:items-center md:justify-between ${surface}`}>
               <div>
-                <h3 className="font-bold text-[#123B35]">
+                <h3 className={`font-bold ${heading}`}>
                   Ready for more adventures?
                 </h3>
-                <p className="mt-1 text-sm text-[#75817B]">
+
+                <p className={`mt-1 text-sm ${muted}`}>
                   Discover more destinations to add to your itinerary.
                 </p>
               </div>
 
               <Link
                 to="/destinations"
-                className="mt-4 inline-flex items-center gap-2 font-semibold text-[#123B35] hover:text-[#C58B45] md:mt-0"
+                className={`mt-4 inline-flex items-center gap-2 font-semibold transition hover:text-[#C58B45] md:mt-0 ${
+                  isDark ? "text-[#F0F4F1]" : "text-[#123B35]"
+                }`}
               >
                 Explore more
                 <ArrowRight size={18} />
