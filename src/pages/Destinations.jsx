@@ -1,13 +1,27 @@
 
 import { useMemo, useState } from "react";
-import { Search, MapPin, Users, Compass } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  Search,
+  MapPin,
+  Users,
+  Compass,
+  Plus,
+  Check,
+} from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import useDestinations from "../hooks/useDestinations";
+import { destinationAdded } from "../features/itinerary/itinerarySlice";
 
 export default function Destinations() {
   const [search, setSearch] = useState("");
   const [selectedRegion, setSelectedRegion] = useState("All");
+
+  const dispatch = useDispatch();
+  const itineraryItems = useSelector(
+    (state) => state.itinerary.items,
+  );
 
   const { data: destinations = [], isLoading, isError, error } =
     useDestinations();
@@ -26,6 +40,10 @@ export default function Destinations() {
       return matchesSearch && matchesRegion;
     });
   }, [destinations, search, selectedRegion]);
+
+  const handleAddToItinerary = (destination) => {
+    dispatch(destinationAdded(destination));
+  };
 
   return (
     <div className="min-h-screen bg-[#F7F6F2]">
@@ -55,6 +73,9 @@ export default function Destinations() {
               </h2>
               <p className="mt-2 text-sm text-[#75817B]">
                 Discover places from around the globe.
+              </p>
+              <p className="mt-2 text-sm font-semibold text-[#C58B45]">
+                {itineraryItems.length} destinations in your itinerary
               </p>
             </div>
 
@@ -119,10 +140,7 @@ export default function Destinations() {
 
               {filteredDestinations.length === 0 ? (
                 <div className="rounded-2xl border border-[#E5E7E2] bg-white p-12 text-center">
-                  <Compass
-                    size={35}
-                    className="mx-auto text-[#C58B45]"
-                  />
+                  <Compass size={35} className="mx-auto text-[#C58B45]" />
                   <h3 className="mt-4 text-lg font-bold text-[#123B35]">
                     No destinations found
                   </h3>
@@ -132,46 +150,78 @@ export default function Destinations() {
                 </div>
               ) : (
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {filteredDestinations.map((destination) => (
-                    <article
-                      key={destination.id}
-                      className="group overflow-hidden rounded-2xl border border-[#E5E7E2] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-                    >
-                      <div className="relative h-48 overflow-hidden bg-[#E5E7E2]">
-                        <img
-                          src={destination.image}
-                          alt={`Flag of ${destination.name}`}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                        />
-                        <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#123B35]">
-                          {destination.continent}
-                        </span>
-                      </div>
+                  {filteredDestinations.map((destination) => {
+                    const isAdded = itineraryItems.some(
+                      (item) => item.id === destination.id,
+                    );
 
-                      <div className="p-6">
-                        <h3 className="text-xl font-bold text-[#123B35]">
-                          {destination.name}
-                        </h3>
+                    return (
+                      <article
+                        key={destination.id}
+                        className="group overflow-hidden rounded-2xl border border-[#E5E7E2] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                      >
+                        <div className="relative h-48 overflow-hidden bg-[#E5E7E2]">
+                          {destination.image && (
+                            <img
+                              src={destination.image}
+                              alt={`Flag of ${destination.name}`}
+                              loading="lazy"
+                              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                            />
+                          )}
 
-                        <p className="mt-2 flex items-center gap-2 text-sm text-[#75817B]">
-                          <MapPin size={16} className="text-[#C58B45]" />
-                          {destination.capital}
-                        </p>
-
-                        <div className="mt-5 flex items-center justify-between border-t border-[#E5E7E2] pt-4">
-                          <span className="text-sm text-[#75817B]">
-                            {destination.region}
-                          </span>
-
-                          <span className="flex items-center gap-1 text-xs text-[#75817B]">
-                            <Users size={14} />
-                            {destination.population.toLocaleString()}
+                          <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#123B35]">
+                            {destination.continent}
                           </span>
                         </div>
-                      </div>
-                    </article>
-                  ))}
+
+                        <div className="p-6">
+                          <h3 className="text-xl font-bold text-[#123B35]">
+                            {destination.name}
+                          </h3>
+
+                          <p className="mt-2 flex items-center gap-2 text-sm text-[#75817B]">
+                            <MapPin size={16} className="text-[#C58B45]" />
+                            {destination.capital}
+                          </p>
+
+                          <div className="mt-5 flex items-center justify-between border-t border-[#E5E7E2] pt-4">
+                            <span className="text-sm text-[#75817B]">
+                              {destination.region}
+                            </span>
+
+                            <span className="flex items-center gap-1 text-xs text-[#75817B]">
+                              <Users size={14} />
+                              {destination.population.toLocaleString()}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={isAdded}
+                            onClick={() => handleAddToItinerary(destination)}
+                            className={`mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                              isAdded
+                                ? "cursor-not-allowed bg-[#E8EEE9] text-[#123B35]"
+                                : "bg-[#123B35] text-white hover:bg-[#1D5148]"
+                            }`}
+                          >
+                            {isAdded ? (
+                              <>
+                                <Check size={17} />
+                                Added to Itinerary
+                              </>
+                            ) : (
+                              <>
+                                <Plus size={17} />
+                                Add to Itinerary
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               )}
             </>
