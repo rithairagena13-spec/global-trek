@@ -6,6 +6,18 @@ Global Trek is a responsive travel-planning application that helps users discove
 
 The project demonstrates modern React state management using Redux Toolkit, Context API, TanStack Query, and React Router.
 
+
+
+## 🎥 Project Demonstration
+
+Watch the Global Trek video walkthrough to explore the platform's features, navigation, and state management implementation.
+
+[![Watch Global Trek Walkthrough](https://img.shields.io/badge/Watch-Video%20Walkthrough-C58B45?style=for-the-badge&logo=loom&logoColor=white)](https://www.loom.com/share/cfd8300104cc4f048569f825561a0c36)
+
+**Video Link:** https://www.loom.com/share/cfd8300104cc4f048569f825561a0c36
+
+
+
 ## ✨ Features
 
 - **Destination Discovery:** Browse countries and explore information fetched from the REST Countries API.
