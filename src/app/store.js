@@ -2,6 +2,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import itineraryReducer from "../features/itinerary/itinerarySlice";
 import budgetReducer from "../features/budget/budgetSlice";
+import bookingReducer from "../features/booking/bookingSlice";
 
 const loadState = (key, fallback) => {
   try {
@@ -16,7 +17,9 @@ export const store = configureStore({
   reducer: {
     itinerary: itineraryReducer,
     budget: budgetReducer,
+    booking: bookingReducer,
   },
+
   preloadedState: {
     itinerary: {
       items: loadState("globalTrekItinerary", []),

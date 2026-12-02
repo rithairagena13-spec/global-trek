@@ -50,3 +50,4 @@ export const {
 } = itinerarySlice.actions;
 
 export default itinerarySlice.reducer;
+export const selectItineraryItems = (state) => state.itinerary.items;
