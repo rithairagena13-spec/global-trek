@@ -1,19 +1,211 @@
-# React + Vite
+# 🌍 Global Trek
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Discover destinations. Plan adventures. Explore the world.**
 
-Currently, two official plugins are available:
+Global Trek is a responsive travel-planning application that helps users discover countries, organize travel itineraries, manage trip budgets, and simulate travel bookings.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The project demonstrates modern React state management using Redux Toolkit, Context API, TanStack Query, and React Router.
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- **Destination Discovery:** Browse countries and explore information fetched from the REST Countries API.
+- **Search and Filtering:** Search destinations and filter by region, with filters synchronized to the URL.
+- **Itinerary Management:** Add, remove, and organize destinations in a personal travel itinerary.
+- **Budget Management:** Set a travel budget, record expenses, and track remaining funds.
+- **Booking Simulation:** Complete a simulated checkout with asynchronous processing and error handling.
+- **User Preferences:** Save theme and currency preferences using the Context API.
+- **Persistent State:** Preserve itinerary, budget, and preferences across browser sessions.
+- **Responsive Interface:** Use the application on desktop, tablet, and mobile screens.
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## 🛠️ Technology Stack
 
-## Expanding the ESLint configuration
+| Technology | Purpose |
+|---|---|
+| React 19 | User interface |
+| Vite | Development server and build tool |
+| Tailwind CSS v4 | Styling and responsive layouts |
+| Redux Toolkit | Global client-side state |
+| React Redux | Connecting React components to Redux |
+| Context API | Managing user preferences |
+| TanStack Query | Server-state fetching and caching |
+| React Router | Navigation and URL-based filters |
+| Vitest | Unit and integration testing |
+| React Testing Library | Component testing |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 🧠 State Management Architecture
+
+Global Trek uses different state-management solutions depending on the type and purpose of the data.
+
+| State Type | Technology | Examples |
+|---|---|---|
+| Local State | React useState | Form inputs and temporary UI states |
+| Shared State | React component props | Data shared between related components |
+| Global Client State | Redux Toolkit | Itinerary, budget, and booking state |
+| Server State | TanStack Query | Destination data from the REST Countries API |
+| URL State | React Router | Destination search and region filters |
+| Preferences State | Context API | Theme and currency preferences |
+
+### Redux Toolkit
+
+Redux Toolkit manages the application's global client-side state through feature-based slices:
+
+- **Itinerary Slice:** Adds, removes, and clears destinations.
+- **Budget Slice:** Updates budgets and manages expenses.
+- **Booking Slice:** Handles asynchronous checkout operations.
+
+The application uses event-based action names, prepare callbacks, memoized selectors, and `createAsyncThunk` for asynchronous booking.
+
+### Context API
+
+The Preferences Context manages user preferences, including theme and currency. Preferences are stored locally so they remain available after refreshing the application.
+
+### TanStack Query
+
+TanStack Query manages destination data from the REST Countries API, including fetching, caching, loading states, and error handling.
+
+### URL State
+
+React Router's `useSearchParams` keeps destination search and region filters in the URL. This makes filtered destination views shareable and supports browser navigation.
+
+## 💾 Persistence Strategy
+
+The application uses browser local storage for selected non-sensitive client state.
+
+| Data | Persistence |
+|---|---|
+| Itinerary | localStorage |
+| Travel Budget | localStorage |
+| User Preferences | localStorage |
+| Booking Status | Not persisted |
+| Authentication | Not implemented |
+
+Booking status is intentionally excluded from persistence to avoid restoring temporary checkout states after a browser session.
+
+## 🧪 Testing
+
+Vitest is used to test the Redux features.
+
+Current test coverage includes:
+
+- Adding and removing itinerary destinations.
+- Preventing duplicate destinations.
+- Clearing the itinerary.
+- Calculating itinerary counts.
+- Updating travel budgets.
+- Adding and removing expenses.
+- Calculating total expenses and remaining budgets.
+- Handling successful, pending, and failed checkout states.
+
+Run all tests:
+
+```bash
+npm run test:run
+```
+
+**Current result:** 14 tests passing across 3 test files.
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+Navigate into the project:
+
+```bash
+cd global-trek
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create a `.env.local` file in the project root and configure the required REST Countries API key:
+
+```env
+REST_COUNTRIES_API_KEY=your_api_key
+```
+
+Keep `.env.local` private. Never commit or publish API keys.
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Run the production build:
+
+```bash
+npm run build
+```
+
+Run tests:
+
+```bash
+npm run test:run
+```
+
+## 📁 Project Structure
+
+```text
+global-trek/
+├── public/
+├── src/
+│   ├── api/
+│   ├── app/
+│   ├── components/
+│   ├── context/
+│   ├── features/
+│   │   ├── booking/
+│   │   ├── budget/
+│   │   └── itinerary/
+│   ├── hooks/
+│   ├── pages/
+│   ├── test/
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+├── .env.local
+├── .gitignore
+├── package.json
+├── vite.config.js
+└── README.md
+```
+
+## 🔐 Security and Deployment Notes
+
+The REST Countries API key is configured through an environment variable and used by the Vite development proxy.
+
+The Vite development proxy is not a production security boundary. Before deploying, configure a server-side or serverless API proxy and store the API key as a private hosting environment variable. Do not expose the key in browser code.
+
+## 🎯 Learning Objectives
+
+This project demonstrates practical understanding of:
+
+- Choosing the appropriate state-management solution.
+- Managing complex global state with Redux Toolkit.
+- Using Context API for application-wide preferences.
+- Fetching and caching remote data with TanStack Query.
+- Synchronizing application filters with URL parameters.
+- Handling asynchronous operations and errors.
+- Persisting selected client-side state.
+- Writing automated tests with Vitest.
+
+## 👩‍💻 Author
+
+**Your Name**
+
+Global Trek — Week 10 Global State Management Project.
