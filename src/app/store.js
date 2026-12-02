@@ -1,31 +1,45 @@
+
 import { configureStore } from "@reduxjs/toolkit";
 import itineraryReducer from "../features/itinerary/itinerarySlice";
+import budgetReducer from "../features/budget/budgetSlice";
 
-const loadItinerary = () => {
+const loadState = (key, fallback) => {
   try {
-    const saved = localStorage.getItem("globalTrekItinerary");
-    return saved ? JSON.parse(saved) : [];
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
   } catch {
-    return [];
+    return fallback;
   }
 };
 
 export const store = configureStore({
   reducer: {
     itinerary: itineraryReducer,
+    budget: budgetReducer,
   },
   preloadedState: {
     itinerary: {
-      items: loadItinerary(),
+      items: loadState("globalTrekItinerary", []),
     },
+    budget: loadState("globalTrekBudget", {
+      totalBudget: 0,
+      expenses: [],
+    }),
   },
 });
 
 store.subscribe(() => {
   try {
+    const state = store.getState();
+
     localStorage.setItem(
       "globalTrekItinerary",
-      JSON.stringify(store.getState().itinerary.items),
+      JSON.stringify(state.itinerary.items),
+    );
+
+    localStorage.setItem(
+      "globalTrekBudget",
+      JSON.stringify(state.budget),
     );
   } catch {
     // Storage may be unavailable.
