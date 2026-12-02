@@ -1,15 +1,6 @@
-
-const API_URL = "https://api.restcountries.com/countries/v5";
-const API_KEY = "rc_live_demo";
-
 async function fetchCountryPage(offset = 0) {
   const response = await fetch(
-    `${API_URL}?limit=100&offset=${offset}`,
-    {
-      headers: {
-        Authorization: `Bearer ${API_KEY}`,
-      },
-    },
+    `/api/countries?limit=100&offset=${offset}`,
   );
 
   const result = await response.json();
@@ -25,8 +16,9 @@ async function fetchCountryPage(offset = 0) {
 
 export async function fetchDestinations() {
   const firstPage = await fetchCountryPage();
-  const total = firstPage.meta?.total || firstPage.objects.length;
+  const countries = firstPage.objects || [];
 
+  const total = firstPage.meta?.total || countries.length;
   const offsets = [];
 
   for (let offset = 100; offset < total; offset += 100) {
@@ -37,12 +29,12 @@ export async function fetchDestinations() {
     offsets.map((offset) => fetchCountryPage(offset)),
   );
 
-  const countries = [
-    ...firstPage.objects,
-    ...remainingPages.flatMap((page) => page.objects),
+  const allCountries = [
+    ...countries,
+    ...remainingPages.flatMap((page) => page.objects || []),
   ];
 
-  return countries
+  return allCountries
     .filter((country) => country.names?.common)
     .map((country) => ({
       id: country.codes?.alpha_3 || country.names.common,
